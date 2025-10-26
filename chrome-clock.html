@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relógio Cromado Realista</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e8ba3 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .clock-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            filter: drop-shadow(0 30px 60px rgba(0,0,0,0.5));
+        }
+
+        .clock {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #e8e8e8, #ffffff);
+            box-shadow:
+                inset 0 0 30px rgba(0,0,0,0.1),
+                inset 0 20px 40px rgba(255,255,255,0.9),
+                inset 0 -20px 40px rgba(0,0,0,0.15),
+                0 10px 30px rgba(0,0,0,0.3);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+        }
+
+        /* Anel externo cromado */
+        .clock::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            background: linear-gradient(145deg,
+                #b8b8b8 0%,
+                #ffffff 20%,
+                #e0e0e0 40%,
+                #a8a8a8 50%,
+                #f5f5f5 60%,
+                #c0c0c0 80%,
+                #d8d8d8 100%);
+            box-shadow:
+                0 5px 15px rgba(0,0,0,0.3),
+                inset 0 2px 5px rgba(255,255,255,0.9),
+                inset 0 -2px 5px rgba(0,0,0,0.3);
+        }
+
+        /* Anel interno */
+        .clock::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%,
+                #ffffff 0%,
+                #f0f0f0 30%,
+                #e8e8e8 60%,
+                #d0d0d0 100%);
+            box-shadow:
+                inset 0 5px 15px rgba(0,0,0,0.1),
+                inset 0 -5px 10px rgba(255,255,255,0.5),
+                0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .clock-face {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Centro do relógio */
+        .center-dot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle,
+                #ffffff 0%,
+                #e0e0e0 30%,
+                #b0b0b0 60%,
+                #808080 100%);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow:
+                0 0 10px rgba(0,0,0,0.3),
+                inset 0 2px 4px rgba(255,255,255,0.8),
+                inset 0 -2px 4px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .center-dot::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #a0a0a0, #d0d0d0);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Números do relógio */
+        .number {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-size: 28px;
+            font-weight: bold;
+            color: #505050;
+            text-shadow:
+                0 1px 0 rgba(255,255,255,0.8),
+                0 -1px 0 rgba(0,0,0,0.2);
+        }
+
+        .number span {
+            display: inline-block;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Marcadores de hora */
+        .hour-markers {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .hour-marker {
+            position: absolute;
+            width: 4px;
+            height: 15px;
+            background: linear-gradient(180deg,
+                #ffffff 0%,
+                #c0c0c0 50%,
+                #a0a0a0 100%);
+            left: 50%;
+            top: 30px;
+            transform-origin: center 170px;
+            border-radius: 2px;
+            box-shadow:
+                0 1px 2px rgba(0,0,0,0.3),
+                inset 0 1px 1px rgba(255,255,255,0.6);
+        }
+
+        /* Ponteiros */
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            border-radius: 10px 10px 0 0;
+            box-shadow:
+                0 0 10px rgba(0,0,0,0.3),
+                inset 1px 0 2px rgba(255,255,255,0.5),
+                inset -1px 0 2px rgba(0,0,0,0.3);
+        }
+
+        .hour-hand {
+            width: 12px;
+            height: 110px;
+            margin-left: -6px;
+            background: linear-gradient(90deg,
+                #a8a8a8 0%,
+                #f0f0f0 20%,
+                #ffffff 50%,
+                #f0f0f0 80%,
+                #a8a8a8 100%);
+            z-index: 3;
+        }
+
+        .minute-hand {
+            width: 8px;
+            height: 150px;
+            margin-left: -4px;
+            background: linear-gradient(90deg,
+                #b0b0b0 0%,
+                #f5f5f5 20%,
+                #ffffff 50%,
+                #f5f5f5 80%,
+                #b0b0b0 100%);
+            z-index: 4;
+        }
+
+        .second-hand {
+            width: 3px;
+            height: 170px;
+            margin-left: -1.5px;
+            background: linear-gradient(180deg,
+                #ff4444 0%,
+                #ff6666 50%,
+                #ff4444 100%);
+            z-index: 5;
+            box-shadow:
+                0 0 8px rgba(255,68,68,0.5),
+                inset 0 0 2px rgba(255,255,255,0.5);
+        }
+
+        .second-hand::before {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, #ff4444, #cc0000);
+            border-radius: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 5px rgba(255,68,68,0.6);
+        }
+
+        /* Reflexo de luz animado */
+        .light-reflection {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%,
+                rgba(255,255,255,0.4) 0%,
+                rgba(255,255,255,0.2) 30%,
+                transparent 60%);
+            pointer-events: none;
+            z-index: 20;
+            animation: shimmer 4s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 0.9; }
+        }
+
+        /* Reflexos cromados adicionais */
+        .chrome-reflection {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg,
+                transparent 0%,
+                rgba(255,255,255,0.3) 25%,
+                transparent 50%,
+                rgba(0,0,0,0.1) 75%,
+                transparent 100%);
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        /* Logo ou marca */
+        .brand {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+            color: #808080;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 300;
+            z-index: 2;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+        }
+
+        /* Data */
+        .date-display {
+            position: absolute;
+            bottom: 35%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(145deg, #e8e8e8, #ffffff);
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #404040;
+            box-shadow:
+                inset 0 2px 4px rgba(0,0,0,0.1),
+                inset 0 -1px 2px rgba(255,255,255,0.8),
+                0 1px 2px rgba(0,0,0,0.2);
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+    <div class="clock-container">
+        <div class="clock">
+            <div class="clock-face">
+                <!-- Marcadores de hora -->
+                <div class="hour-markers"></div>
+
+                <!-- Números -->
+                <div class="number" style="transform: rotate(0deg)"><span style="top: 35px; transform: translateX(-50%) rotate(0deg)">12</span></div>
+                <div class="number" style="transform: rotate(90deg)"><span style="top: 35px; transform: translateX(-50%) rotate(-90deg)">3</span></div>
+                <div class="number" style="transform: rotate(180deg)"><span style="top: 35px; transform: translateX(-50%) rotate(-180deg)">6</span></div>
+                <div class="number" style="transform: rotate(270deg)"><span style="top: 35px; transform: translateX(-50%) rotate(-270deg)">9</span></div>
+
+                <!-- Marca -->
+                <div class="brand">Chrome</div>
+
+                <!-- Display de data -->
+                <div class="date-display"></div>
+
+                <!-- Ponteiros -->
+                <div class="hand hour-hand"></div>
+                <div class="hand minute-hand"></div>
+                <div class="hand second-hand"></div>
+
+                <!-- Centro -->
+                <div class="center-dot"></div>
+
+                <!-- Reflexos -->
+                <div class="chrome-reflection"></div>
+                <div class="light-reflection"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Criar marcadores de hora
+        const hourMarkers = document.querySelector('.hour-markers');
+        for (let i = 0; i < 60; i++) {
+            const marker = document.createElement('div');
+            marker.className = 'hour-marker';
+            marker.style.transform = `rotate(${i * 6}deg) translateX(-50%)`;
+
+            // Marcadores maiores a cada 5 minutos
+            if (i % 5 === 0) {
+                marker.style.height = '15px';
+                marker.style.width = '4px';
+                marker.style.background = 'linear-gradient(180deg, #ffffff 0%, #c0c0c0 50%, #a0a0a0 100%)';
+            } else {
+                marker.style.height = '8px';
+                marker.style.width = '2px';
+                marker.style.background = 'linear-gradient(180deg, #e0e0e0 0%, #b0b0b0 100%)';
+            }
+
+            hourMarkers.appendChild(marker);
+        }
+
+        // Atualizar relógio
+        function updateClock() {
+            const now = new Date();
+            const hours = now.getHours() % 12;
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const milliseconds = now.getMilliseconds();
+
+            // Calcular ângulos
+            const secondAngle = (seconds + milliseconds / 1000) * 6; // 6 graus por segundo
+            const minuteAngle = (minutes + seconds / 60) * 6; // 6 graus por minuto
+            const hourAngle = (hours + minutes / 60) * 30; // 30 graus por hora
+
+            // Aplicar rotações
+            document.querySelector('.second-hand').style.transform = `rotate(${secondAngle}deg)`;
+            document.querySelector('.minute-hand').style.transform = `rotate(${minuteAngle}deg)`;
+            document.querySelector('.hour-hand').style.transform = `rotate(${hourAngle}deg)`;
+
+            // Atualizar data
+            const days = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+            const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+            const dateStr = `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]}`;
+            document.querySelector('.date-display').textContent = dateStr;
+
+            requestAnimationFrame(updateClock);
+        }
+
+        // Iniciar relógio
+        updateClock();
+
+        // Efeito de paralaxe no mouse
+        document.addEventListener('mousemove', (e) => {
+            const clock = document.querySelector('.clock-container');
+            const x = (e.clientX - window.innerWidth / 2) / 50;
+            const y = (e.clientY - window.innerHeight / 2) / 50;
+            clock.style.transform = `perspective(1000px) rotateY(${x}deg) rotateX(${-y}deg)`;
+        });
+    </script>
+</body>
+</html>
